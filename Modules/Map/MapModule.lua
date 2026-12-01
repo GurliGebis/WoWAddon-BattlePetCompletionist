@@ -31,6 +31,10 @@ function MapModule.WorldMapDataProvider:OnCanvasScaleChanged()
         return
     end
 
+    if C_Scenario and C_Scenario.IsInScenario and C_Scenario.IsInScenario() then
+        return
+    end
+
     local map = self:GetMap()
 
     if issecretvalue and issecretvalue(map) then
@@ -53,11 +57,20 @@ function MapModule.WorldMapDataProvider:OnCanvasScaleChanged()
 end
 
 function MapModule.WorldMapDataProvider:RemoveAllData()
+    -- Never touch pins while in a scenario
+    if C_Scenario and C_Scenario.IsInScenario and C_Scenario.IsInScenario() then
+        return
+    end
+
     self:HideAllPins()
 end
 
 function MapModule.WorldMapDataProvider:RefreshAllData()
     if InCombatLockdown() then
+        return
+    end
+
+    if C_Scenario and C_Scenario.IsInScenario and C_Scenario.IsInScenario() then
         return
     end
 
@@ -89,6 +102,10 @@ end
 
 function MapModule.WorldMapDataProvider:LoadMapData(mapId)
     if InCombatLockdown() then
+        return
+    end
+
+    if C_Scenario and C_Scenario.IsInScenario and C_Scenario.IsInScenario() then
         return
     end
 

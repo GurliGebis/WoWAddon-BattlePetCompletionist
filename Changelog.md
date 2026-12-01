@@ -1,3 +1,6 @@
+# 12.1.5-20261201-1
+* Fix Lua errors in the objective tracker and world map when playing scenarios, by skipping the objective tracker module and map pins while in a scenario.
+
 # 12.1.5-20261112-1
 * Fix Available Activity errors and empty results when APIs return nil, including achievement criteria, map info, pet names, calendar events and combat, also in the Classic module.
 * Fix Available Activity lists ending early or showing wrong results (islands, covenant callings, achievement criteria).
