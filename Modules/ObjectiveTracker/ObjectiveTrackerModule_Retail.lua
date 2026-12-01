@@ -41,6 +41,10 @@ function BattlePetCompletionistObjectiveTrackerMixin:OnEvent(event, ...)
         return
     end
 
+    if C_Scenario and C_Scenario.IsInScenario and C_Scenario.IsInScenario() then
+        return
+    end
+
     if issecretvalue and issecretvalue(event) then
         return
     end
@@ -68,6 +72,10 @@ end
 
 function BattlePetCompletionistObjectiveTrackerMixin:LayoutContents()
     if InCombatLockdown() then
+        return
+    end
+
+    if C_Scenario and C_Scenario.IsInScenario and C_Scenario.IsInScenario() then
         return
     end
 
@@ -145,6 +153,11 @@ do
             return
         end
 
+        -- Avoid tainting the objective tracker update while in a scenario
+        if C_Scenario and C_Scenario.IsInScenario and C_Scenario.IsInScenario() then
+            return
+        end
+
         -- Avoid calling when going to challenge mode (m+) to prevent maw buffs issue
         if C_ChallengeMode and C_ChallengeMode.IsChallengeModeActive and C_ChallengeMode.IsChallengeModeActive() then
             return
@@ -170,6 +183,10 @@ do
 
     function ObjectiveTrackerModule:OnPetEvent(event, ...)
         if InCombatLockdown() then
+            return
+        end
+
+        if C_Scenario and C_Scenario.IsInScenario and C_Scenario.IsInScenario() then
             return
         end
 
