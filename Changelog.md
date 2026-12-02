@@ -1,3 +1,6 @@
+# 12.1.7-20261202-1
+* Updated Retail TOC to match 12.1.7
+
 # 12.1.5-20261201-1
 * Fix Lua errors in the objective tracker and world map when playing scenarios, by skipping the objective tracker module and map pins while in a scenario.
 
