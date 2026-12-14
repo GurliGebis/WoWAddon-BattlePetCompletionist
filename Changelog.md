@@ -1,3 +1,8 @@
+# 12.2.0-20270119-1
+* Updated Retail TOC to match 12.2.0
+* Added 12.2.0 Updates
+* Fixed potential issues with retail and missing titles
+
 # 12.1.7-20261202-1
 * Updated Retail TOC to match 12.1.7
 
