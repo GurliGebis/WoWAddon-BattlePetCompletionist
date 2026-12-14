@@ -39,6 +39,8 @@ function AvailableActivityModule:OnInitialize()
     self.dataReady = { calendar = false, covenant = false, pets = false, process = false, }
     self.calendarWaitStarted = false
     self.pendingQuestLoads = {}
+    self.failedQuestLoads = {}
+    self.triedQuestLoads = {}
     self.pendingQuestCount = 0
     self.callingsData = nil
 
@@ -146,6 +148,11 @@ function AvailableActivityModule:GetQuestTitle(questID)
     end
 
     if title then
+        return title
+    end
+
+    if not self.failedQuestLoads[questID] then
+        title = L["Could not load title for quest: "] .. questID
         return title
     end
 
@@ -1137,7 +1144,7 @@ function AvailableActivityModule:WaitForCalendarReady(startTime, interval)
     AvailableActivityModule:TryRefresh()
 end
 
-function AvailableActivityModule:OnEvent(event, arg1, ...)
+function AvailableActivityModule:OnEvent(event, arg1, arg2, ...)
     if event == "PLAYER_ENTERING_WORLD" and arg1 then
         -- WOW_PROJECT_MAINLINE only had arguments added in 8.0.1
         -- full details: https://warcraft.wiki.gg/wiki/PLAYER_ENTERING_WORLD
@@ -1162,11 +1169,21 @@ function AvailableActivityModule:OnEvent(event, arg1, ...)
         AvailableActivityModule:TryRefresh()
 
     elseif event == "QUEST_DATA_LOAD_RESULT" and self.dataReady.process then
-        local questID = arg1, ...
+        local questID, success = arg1, arg2, ...
 
         if self.pendingQuestLoads[questID] then
             self.pendingQuestLoads[questID] = nil
             self.pendingQuestCount = self.pendingQuestCount - 1
+
+            if not success then
+                if not self.triedQuestLoads[questID] then
+                    self.triedQuestLoads[questID] = 1
+                elseif self.triedQuestLoads[questID] < 3 then
+                    self.triedQuestLoads[questID] = self.triedQuestLoads[questID] + 1 
+                else
+                    self.failedQuestLoads[questID] = true
+                end
+            end
         end
 
         if self.pendingQuestCount == 0 then
