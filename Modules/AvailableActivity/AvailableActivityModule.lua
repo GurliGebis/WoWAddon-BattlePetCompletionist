@@ -152,7 +152,7 @@ function AvailableActivityModule:GetQuestTitle(questID)
     end
 
     if not self.failedQuestLoads[questID] then
-        title = L["Could not load title for quest: "] .. questID
+        title = L["Could not load title for quest"] .. ": " .. questID
         return title
     end
 
