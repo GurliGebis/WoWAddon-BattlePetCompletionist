@@ -88,4 +88,7 @@ DataModule.ActivitiesData.dailyQuestAchievementPetData = {
     [62461] = { -- Family Battler of Cataclysm
         petReward = { { petNpcID = 262220, petSpeciesID = 5027, } }, -- Furiostraza
     },
+    [63410] = { -- Family Battler of Pandaria
+        petReward = { { petNpcID = 268540, petSpeciesID = 5109, } }, -- Ke-Ai
+    },
 }
