@@ -18,10 +18,12 @@
 
 local addonName, _ = ...
 local BattlePetCompletionist = LibStub("AceAddon-3.0"):GetAddon(addonName)
-local DataModule = BattlePetCompletionist:GetModule("DataModule")
 local PetJournalProfiler = BattlePetCompletionist:NewModule("PetJournalProfiler")
 
 local LibPetJournal = LibStub("LibPetJournal-2.0")
+
+local MAX_SPECIES_ID = 6000  -- Highest species ID to probe. Raise this if a future patch goes past it.
+local cachedSpeciesIDs  -- used in expediting lookups
 
 function PetJournalProfiler:OnInitialize()
     self.pjpets = {
@@ -70,24 +72,26 @@ function PetJournalProfiler:ScheduleScan()
 end
 
 local function GetKnownSpeciesIDs()
-    if InCombatLockdown() then
-        return
+    -- local cachedSpeciesIDs = self.cachedSpeciesIDs
+    if cachedSpeciesIDs then
+        return cachedSpeciesIDs
     end
 
     local speciesIDs = {}
-    local seen = {}
 
-    if not DataModule:HasAnyDataLoaded() then
-        return
+    for speciesID = 1, MAX_SPECIES_ID do
+        -- pcall: unused IDs may raise an error instead of returning nil.
+        local ok, name, _, _, _, _, _, _, _, _, _, obtainable =
+            pcall(C_PetJournal.GetPetInfoBySpeciesID, speciesID)
+
+        if ok and name and obtainable then
+            speciesIDs[#speciesIDs + 1] = speciesID
+        end
     end
 
-    for _, mapPets in pairs(DataModule.PetData) do
-        for speciesID in pairs(mapPets) do
-            if not seen[speciesID] then
-                seen[speciesID] = true
-                speciesIDs[#speciesIDs + 1] = speciesID
-            end
-        end
+    -- Do not cache an empty result; the data may not be ready yet.
+    if #speciesIDs > 0 then
+        cachedSpeciesIDs = speciesIDs
     end
 
     return speciesIDs
@@ -188,6 +192,8 @@ end
 local function pjps(myarg)
     if myarg == "dr2" then
         PetJournalProfiler:DebugReport2()
+    elseif myarg == "dr3" then
+        PetJournalProfiler:DebugSpeciesCounts()
     else
         PetJournalProfiler:DebugReport()
     end
@@ -289,6 +295,41 @@ function PetJournalProfiler:DebugReport2()
 
     print("Missing Species:", missingSpecies)
     print("Extra Species:", extraSpecies)
+
+    print("|cff00ff00===== End Comparison =====|r")
+end
+
+function PetJournalProfiler:DebugSpeciesCounts()
+
+    -- 1. LibPetJournal
+    local libSpecies = {}
+
+    for _, speciesID in LibPetJournal:IterateSpeciesIDs() do
+        libSpecies[speciesID] = true
+    end
+
+    -- 2. PetJournalProfiler
+    local pjpSpecies = {}
+
+    for _, speciesID in self:IterateSpeciesIDs() do
+        pjpSpecies[speciesID] = true
+    end
+
+    -- Count unique entries
+    local function CountEntries(tbl)
+        local count = 0
+
+        for _ in pairs(tbl) do
+            count = count + 1
+        end
+
+        return count
+    end
+
+    print("|cff00ff00===== Species Count Comparison =====|r")
+
+    print("LibPetJournal:", CountEntries(libSpecies))
+    print("PetJournalProfiler:", CountEntries(pjpSpecies))
 
     print("|cff00ff00===== End Comparison =====|r")
 end
