@@ -24,8 +24,8 @@ local DataModule = BattlePetCompletionist:GetModule("DataModule")
 local DBModule = BattlePetCompletionist:GetModule("DBModule")
 local GoalTrackerModule = BattlePetCompletionist:GetModule("GoalTrackerModule")
 local ZoneModule = BattlePetCompletionist:GetModule("ZoneModule")
+local PetJournalProfiler = BattlePetCompletionist:GetModule("PetJournalProfiler")
 local LibDataBroker = LibStub("LibDataBroker-1.1")
-local LibPetJournal = LibStub("LibPetJournal-2.0")
 
 local L = LibStub("AceLocale-3.0"):GetLocale(addonName .. "_Broker")
 
@@ -66,7 +66,7 @@ end
 
 function BrokerModule:RegisterEventHandlers()
     self:RegisterMessage(_BattlePetCompletionist.Events.ZONE_CHANGE, "RefreshData")
-    LibPetJournal.RegisterCallback(self, "PetListUpdated", "RefreshData")
+    PetJournalProfiler.RegisterCallback(self, "PetListUpdated", "RefreshData")
 end
 
 -- Get the pets in the current zone.

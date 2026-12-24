@@ -22,8 +22,8 @@ local GoalTrackerModule = BattlePetCompletionist:NewModule("GoalTrackerModule", 
 local DataModule = BattlePetCompletionist:GetModule("DataModule")
 local DBModule = BattlePetCompletionist:GetModule("DBModule")
 local ZoneModule = BattlePetCompletionist:GetModule("ZoneModule")
+local PetJournalProfiler = BattlePetCompletionist:GetModule("PetJournalProfiler")
 local AceGUI = LibStub("AceGUI-3.0")
-local LibPetJournal = LibStub("LibPetJournal-2.0")
 
 local L = LibStub("AceLocale-3.0"):GetLocale(addonName .. "_GoalTracker")
 
@@ -131,7 +131,7 @@ end
 
 function GoalTrackerModule:RegisterEventHandlers()
     self:RegisterMessage(_BattlePetCompletionist.Events.ZONE_CHANGE, "UpdateWindow")
-    LibPetJournal.RegisterCallback(self, "PetListUpdated", "UpdateWindow")
+    PetJournalProfiler.RegisterCallback(self, "PetListUpdated", "UpdateWindow")
 end
 
 function GoalTrackerModule:OnInitialize()
