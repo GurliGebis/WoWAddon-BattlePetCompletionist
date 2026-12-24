@@ -20,7 +20,8 @@ local addonName, _ = ...
 local BattlePetCompletionist = LibStub("AceAddon-3.0"):GetAddon(addonName)
 local DataModule = BattlePetCompletionist:NewModule("DataModule")
 local DBModule = BattlePetCompletionist:GetModule("DBModule")
-local LibPetJournal = LibStub('LibPetJournal-2.0')
+local PetJournalProfiler = BattlePetCompletionist:GetModule("PetJournalProfiler")
+--local LibPetJournal = LibStub('LibPetJournal-2.0')
 
 DataModule.PetData = {}
 DataModule.HasDataLoaded = false
@@ -247,7 +248,7 @@ function DataModule:ShouldPetBeShown(speciesId)
     local rareQuality = _BattlePetCompletionist.Constants.PET_QUALITY_RARE
     -- Filter species based on pet journal entries
     local noMatchResult = true
-    for _, petId in LibPetJournal:IteratePetIDs() do
+    for _, petId in PetJournalProfiler:IteratePetIDs() do
         local speciesIdFromJournal = C_PetJournal.GetPetInfoByPetID(petId)
 
         if issecretvalue and issecretvalue(speciesIdFromJournal) then
@@ -310,7 +311,7 @@ function DataModule:GetOwnedPets(speciesId)
     local ownedPets = {}
     local anyPetsFound = false
 
-    for _, petId in LibPetJournal:IteratePetIDs() do
+    for _, petId in PetJournalProfiler:IteratePetIDs() do
         local speciesIdFromJournal, _, petLevel = C_PetJournal.GetPetInfoByPetID(petId)
 
         if issecretvalue and issecretvalue(petId) then

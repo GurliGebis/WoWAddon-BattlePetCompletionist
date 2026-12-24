@@ -19,8 +19,7 @@
 local addonName, _ = ...
 local BattlePetCompletionist = LibStub("AceAddon-3.0"):GetAddon(addonName)
 local PetJournalProfiler = BattlePetCompletionist:NewModule("PetJournalProfiler")
-
-local LibPetJournal = LibStub("LibPetJournal-2.0")
+PetJournalProfiler.callbacks = LibStub("CallbackHandler-1.0"):New(PetJournalProfiler)
 
 local MAX_SPECIES_ID = 6000  -- Highest species ID to probe. Raise this if a future patch goes past it.
 local cachedSpeciesIDs  -- used in expediting lookups
@@ -46,8 +45,8 @@ function PetJournalProfiler:OnInitialize()
     end)
 end
 
-function PetJournalProfiler:OnEvent(event, arg1, ...)
-    if event == "PLAYER_ENTERING_WORLD" and arg1 then
+function PetJournalProfiler:OnEvent(event, ...)
+    if event == "PLAYER_ENTERING_WORLD" then
         PetJournalProfiler:ScheduleScan()
     elseif event == "PET_JOURNAL_LIST_UPDATE" then
         PetJournalProfiler:ScheduleScan()
@@ -72,7 +71,6 @@ function PetJournalProfiler:ScheduleScan()
 end
 
 local function GetKnownSpeciesIDs()
-    -- local cachedSpeciesIDs = self.cachedSpeciesIDs
     if cachedSpeciesIDs then
         return cachedSpeciesIDs
     end
@@ -123,19 +121,16 @@ function PetJournalProfiler:ScanPets()
             newPetIDs[#newPetIDs + 1] = petID
             newPetCounts[petID] = 1
 
-            newSpeciesCounts[speciesID] =
-                (newSpeciesCounts[speciesID] or 0) + 1
+            newSpeciesCounts[speciesID] = (newSpeciesCounts[speciesID] or 0) + 1
         end
     end
 
     -- Enumerate the known species, including unowned ones.
     for _, speciesID in ipairs(GetKnownSpeciesIDs()) do
-        local _, _, _, creatureID =
-            C_PetJournal.GetPetInfoBySpeciesID(speciesID)
+        local _, _, _, creatureID = C_PetJournal.GetPetInfoBySpeciesID(speciesID)
 
         if creatureID then
-            local _, numPets =
-                C_PetJournal.GetNumPetsInJournal(creatureID)
+            local _, numPets = C_PetJournal.GetNumPetsInJournal(creatureID)
 
             newSpeciesIDs[#newSpeciesIDs + 1] = speciesID
             newSpeciesSet[speciesID] = true
@@ -150,6 +145,8 @@ function PetJournalProfiler:ScanPets()
     pets.petCounts = newPetCounts
     pets.speciesCounts = newSpeciesCounts
     pets.loaded = true
+
+    self.callbacks:Fire("PetListUpdated")
 
     return true
 end
@@ -189,14 +186,8 @@ function PetJournalProfiler:GetSpeciesIDs()
     return self.pjpets.speciesIDs
 end
 
-local function pjps(myarg)
-    if myarg == "dr2" then
-        PetJournalProfiler:DebugReport2()
-    elseif myarg == "dr3" then
-        PetJournalProfiler:DebugSpeciesCounts()
-    else
-        PetJournalProfiler:DebugReport()
-    end
+local function pjps()
+    PetJournalProfiler:DebugReport()
 end
 
 SLASH_PETJOURNALPROFILER1 = "/pjp"
@@ -205,131 +196,9 @@ SlashCmdList["PETJOURNALPROFILER"] = pjps
 
 function PetJournalProfiler:DebugReport()
     print("|cff00ff00===== PetJournalProfiler Diagnostic =====|r")
-
     print("Loaded:", tostring(self:IsLoaded()))
     print("Owned Pet IDs:", self:NumPets())
     print("Species IDs:", self:NumSpecies())
-
     print("API Owned Pet IDs:", #C_PetJournal.GetOwnedPetIDs())
-
     print("|cff00ff00===== End Diagnostic =====|r")
-end
-
-function PetJournalProfiler:DebugReport2()
-    local oldPets = {}
-    local oldSpecies = {}
-
-    for _, petID in LibPetJournal:IteratePetIDs() do
-        oldPets[petID] = true
-    end
-
-    for _, speciesID in LibPetJournal:IterateSpeciesIDs() do
-        oldSpecies[speciesID] = true
-    end
-
-    local newPets = {}
-    local newSpecies = {}
-
-    for _, petID in self:IteratePetIDs() do
-        newPets[petID] = true
-    end
-
-    for _, speciesID in self:IterateSpeciesIDs() do
-        newSpecies[speciesID] = true
-    end
-
-    local function CountEntries(tbl)
-        local count = 0
-        for _ in pairs(tbl) do
-            count = count + 1
-        end
-        return count
-    end
-
-    print("|cff00ff00===== PetJournalProfiler Comparison =====|r")
-
-    print("PJP Loaded:", tostring(self:IsLoaded()))
-
-    print("PJP Pet IDs:", CountEntries(newPets))
-    print("Lib Pet IDs:", CountEntries(oldPets))
-
-    print("PJP Species IDs:", CountEntries(newSpecies))
-    print("Lib Species IDs:", CountEntries(oldSpecies))
-
-    local missingPets = 0
-    local extraPets = 0
-
-    for petID in pairs(oldPets) do
-        if not newPets[petID] then
-            missingPets = missingPets + 1
-            print("|cffff0000Missing Pet ID:|r", petID)
-        end
-    end
-
-    for petID in pairs(newPets) do
-        if not oldPets[petID] then
-            extraPets = extraPets + 1
-            print("|cff00ff00Extra Pet ID:|r", petID)
-        end
-    end
-
-    print("Missing Pet IDs:", missingPets)
-    print("Extra Pet IDs:", extraPets)
-
-    local missingSpecies = 0
-    local extraSpecies = 0
-
-    for speciesID in pairs(oldSpecies) do
-        if not newSpecies[speciesID] then
-            missingSpecies = missingSpecies + 1
-            print("|cffff0000Missing Species:|r", speciesID)
-        end
-    end
-
-    for speciesID in pairs(newSpecies) do
-        if not oldSpecies[speciesID] then
-            extraSpecies = extraSpecies + 1
-            print("|cff00ff00Extra Species:|r", speciesID)
-        end
-    end
-
-    print("Missing Species:", missingSpecies)
-    print("Extra Species:", extraSpecies)
-
-    print("|cff00ff00===== End Comparison =====|r")
-end
-
-function PetJournalProfiler:DebugSpeciesCounts()
-
-    -- 1. LibPetJournal
-    local libSpecies = {}
-
-    for _, speciesID in LibPetJournal:IterateSpeciesIDs() do
-        libSpecies[speciesID] = true
-    end
-
-    -- 2. PetJournalProfiler
-    local pjpSpecies = {}
-
-    for _, speciesID in self:IterateSpeciesIDs() do
-        pjpSpecies[speciesID] = true
-    end
-
-    -- Count unique entries
-    local function CountEntries(tbl)
-        local count = 0
-
-        for _ in pairs(tbl) do
-            count = count + 1
-        end
-
-        return count
-    end
-
-    print("|cff00ff00===== Species Count Comparison =====|r")
-
-    print("LibPetJournal:", CountEntries(libSpecies))
-    print("PetJournalProfiler:", CountEntries(pjpSpecies))
-
-    print("|cff00ff00===== End Comparison =====|r")
 end
