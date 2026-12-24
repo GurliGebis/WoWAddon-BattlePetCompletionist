@@ -127,14 +127,16 @@ function PetJournalProfiler:ScanPets()
 
     -- Enumerate the known species, including unowned ones.
     for _, speciesID in ipairs(GetKnownSpeciesIDs()) do
-        local _, _, _, creatureID = C_PetJournal.GetPetInfoBySpeciesID(speciesID)
+        newSpeciesIDs[#newSpeciesIDs + 1] = speciesID
+        newSpeciesSet[speciesID] = true
+        newSpeciesCounts[speciesID] = newSpeciesCounts[speciesID] or 0
+    end
 
-        if creatureID then
-            local _, numPets = C_PetJournal.GetNumPetsInJournal(creatureID)
-
+    -- Owned species are always included, even if not flagged obtainable.
+    for speciesID in pairs(newSpeciesCounts) do
+        if not newSpeciesSet[speciesID] then
             newSpeciesIDs[#newSpeciesIDs + 1] = speciesID
             newSpeciesSet[speciesID] = true
-            newSpeciesCounts[speciesID] = numPets or 0
         end
     end
 
