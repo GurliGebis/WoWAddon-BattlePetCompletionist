@@ -30,7 +30,7 @@ function PetJournalProfiler:OnInitialize()
         speciesIDs = {},    -- Array of known species IDs
         petIDSet = {},      -- Fast lookup
         speciesIDSet = {},  -- Fast lookup
-        petCounts = {},     -- [creatureID] = number owned
+        petCounts = {},     -- [petID] = number owned
         speciesCounts = {}, -- [speciesID] = number owned
         loaded = false,
     }
