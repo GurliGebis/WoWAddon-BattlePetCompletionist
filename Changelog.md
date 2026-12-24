@@ -1,3 +1,6 @@
+# 12.1.7-20261224-1
+* Fixed issue 199; This removes the LibPetJournal and replaces it with internal module PetJournalProfiler, which is agnostic to PetJournal Filters. Fix provided by JPEscher (GitHub)
+
 # 12.1.7-20261202-1
 * Updated Retail TOC to match 12.1.7
 
