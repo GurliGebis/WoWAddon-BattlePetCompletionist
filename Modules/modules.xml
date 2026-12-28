@@ -2,6 +2,7 @@
     <Include file="Locale\LocaleModule.xml" />
     <Include file="DB\DBModule.xml" />
     <Include file="Config\ConfigModule.xml" />
+    <Include file="PetJournalProfiler\PetJournalProfiler.xml" />
     <Include file="Data\DataModule.xml" />
 
     <Include file="Capture\CaptureModule.xml" />
