@@ -36,12 +36,37 @@ function BattlePetCompletionistObjectiveTrackerMixin:InitModule()
     self:Init();
 end
 
-function BattlePetCompletionistObjectiveTrackerMixin:OnEvent(event, ...)
+local function ShouldSkipObjectiveTrackerUpdate()
     if InCombatLockdown() then
-        return
+        return true
     end
 
+    -- Avoid calling protected SetSize functions during movies or combat
+    if MovieFrame and MovieFrame:IsShown() then
+        return true
+    end
+
+    -- Avoid tainting the objective tracker update while in a scenario
     if C_Scenario and C_Scenario.IsInScenario and C_Scenario.IsInScenario() then
+        return true
+    end
+
+    -- Avoid calling when going to challenge mode (m+) to prevent maw buffs issue
+    if C_ChallengeMode and C_ChallengeMode.IsChallengeModeActive and C_ChallengeMode.IsChallengeModeActive() then
+        return true
+    end
+
+    -- Avoid calling when going to challenge mode (m+) to prevent github issues 203 & 204
+    if C_PartyInfo and C_PartyInfo.ChallengeModeRestrictionsActive and C_PartyInfo.ChallengeModeRestrictionsActive() then
+        return true
+    end
+
+    return false
+end
+
+
+function BattlePetCompletionistObjectiveTrackerMixin:OnEvent(event, ...)
+    if ShouldSkipObjectiveTrackerUpdate() then
         return
     end
 
@@ -53,7 +78,7 @@ function BattlePetCompletionistObjectiveTrackerMixin:OnEvent(event, ...)
 end
 
 function BattlePetCompletionistObjectiveTrackerMixin:OnBlockHeaderClick(block, mouseButton)
-    if InCombatLockdown() then
+    if ShouldSkipObjectiveTrackerUpdate() then
         return
     end
 
@@ -71,11 +96,7 @@ function BattlePetCompletionistObjectiveTrackerMixin:OnBlockHeaderClick(block, m
 end
 
 function BattlePetCompletionistObjectiveTrackerMixin:LayoutContents()
-    if InCombatLockdown() then
-        return
-    end
-
-    if C_Scenario and C_Scenario.IsInScenario and C_Scenario.IsInScenario() then
+    if ShouldSkipObjectiveTrackerUpdate() then
         return
     end
 
@@ -105,10 +126,11 @@ function BattlePetCompletionistObjectiveTrackerMixin:LayoutContents()
     end
 
     self:LayoutBlock(block);
+
 end
 
 function BattlePetCompletionistObjectiveTrackerMixin:AddBattlePet(block, petInfo)
-    if InCombatLockdown() then
+    if ShouldSkipObjectiveTrackerUpdate() then
         return
     end
 
@@ -148,24 +170,14 @@ frame:OnLoad()
 
 do
     function ObjectiveTrackerModule:OnPlayerEnteringWorld()
-        -- Avoid calling protected SetSize functions during movies or combat
-        if InCombatLockdown() or (MovieFrame and MovieFrame:IsShown()) then
-            return
-        end
-
-        -- Avoid tainting the objective tracker update while in a scenario
-        if C_Scenario and C_Scenario.IsInScenario and C_Scenario.IsInScenario() then
-            return
-        end
-
-        -- Avoid calling when going to challenge mode (m+) to prevent maw buffs issue
-        if C_ChallengeMode and C_ChallengeMode.IsChallengeModeActive and C_ChallengeMode.IsChallengeModeActive() then
+        if ShouldSkipObjectiveTrackerUpdate() then
             return
         end
 
         if ObjectiveTrackerManager and ObjectiveTrackerManager.SetModuleContainer then
             ObjectiveTrackerManager:SetModuleContainer(BattlePetCompletionistObjectiveTracker, ObjectiveTrackerFrame)
         end
+
     end
 
     function ObjectiveTrackerModule:OnInitialize()
@@ -182,11 +194,7 @@ do
     end
 
     function ObjectiveTrackerModule:OnPetEvent(event, ...)
-        if InCombatLockdown() then
-            return
-        end
-
-        if C_Scenario and C_Scenario.IsInScenario and C_Scenario.IsInScenario() then
+        if ShouldSkipObjectiveTrackerUpdate() then
             return
         end
 
