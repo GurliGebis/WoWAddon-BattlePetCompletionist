@@ -1,3 +1,6 @@
+# 12.1.7-20270101-1
+* Fix objective tracker taint errors (issues 203 & 204) by skipping the module during Mythic+ restrictions. Fix provided by JPEscher (GitHub)
+
 # 12.1.7-20261228-1
 * Fixed issue 199; This removes the LibPetJournal and replaces it with internal module PetJournalProfiler, which is agnostic to PetJournal Filters. Fix provided by JPEscher (GitHub)
 
