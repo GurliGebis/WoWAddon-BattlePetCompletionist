@@ -1,3 +1,8 @@
+# 12.2.0-20270119-1
+* Updated Retail TOC to match 12.2.0
+* Added 12.2.0 Updates
+* Fixed potential issues with retail and missing titles
+
 # 12.1.7-20270101-1
 * Fix objective tracker taint errors (issues 203 & 204) by skipping the module during Mythic+ restrictions. Fix provided by JPEscher (GitHub)
 
